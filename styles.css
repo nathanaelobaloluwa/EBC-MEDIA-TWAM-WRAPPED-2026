@@ -832,3 +832,141 @@ padding-bottom:86px;
 .award-card{min-height:140px;margin:14px auto 10px;padding:16px}
 .emoji-winner{margin:14px auto 9px;padding:14px}
 }
+
+/* FULL-SCREEN PERSONAL WRAPPED */
+#personal-wrapped-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #09090d;
+    padding: max(20px, env(safe-area-inset-top)) 16px
+             max(24px, env(safe-area-inset-bottom));
+}
+
+#personal-wrapped-modal.open {
+    display: block;
+}
+
+.personal-modal-inner {
+    width: 100%;
+    max-width: 720px;
+    min-height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.personal-modal-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.personal-modal-top strong {
+    font-size: 14px;
+    color: var(--lime);
+}
+
+.personal-modal-close {
+    border: 1px solid #ffffff40;
+    border-radius: 999px;
+    background: #ffffff15;
+    color: white;
+    padding: 11px 18px;
+    font: 600 13px "Fredoka", sans-serif;
+    cursor: pointer;
+}
+
+#personal-modal-content {
+    width: 100%;
+}
+
+#personal-modal-content .personal-card {
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: clamp(18px, 4vw, 32px);
+    background: #17181e;
+    border: 1px solid #ffffff25;
+    border-radius: 26px;
+    text-align: center;
+}
+
+#personal-modal-content .personal-card .name {
+    font-size: clamp(25px, 6vw, 38px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+#personal-modal-content .personal-card .personal-count {
+    font-size: clamp(48px, 12vw, 76px);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+#personal-modal-content .personal-card .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 22px 0;
+}
+
+#personal-modal-content .personal-card .fact {
+    min-width: 0;
+    min-height: 90px;
+    padding: 15px 10px;
+    overflow-wrap: anywhere;
+}
+
+#personal-modal-content .personal-card .fact small {
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+#personal-modal-content .personal-card .fact strong {
+    font-size: clamp(16px, 4vw, 22px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+#personal-modal-content .personal-card .personal-award {
+    margin-top: 15px;
+    padding: 18px 8px 5px;
+    overflow-wrap: anywhere;
+}
+
+#personal-modal-content .personal-actions {
+    margin-top: 22px;
+    gap: 10px;
+}
+
+#personal-modal-content .personal-actions button {
+    min-height: 46px;
+    padding: 13px 19px;
+}
+
+@media(max-width: 380px) {
+    #personal-wrapped-modal {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    #personal-modal-content .personal-card {
+        padding: 16px 12px;
+    }
+
+    #personal-modal-content .personal-card .facts {
+        gap: 8px;
+    }
+
+    #personal-modal-content .personal-card .fact {
+        padding: 12px 7px;
+    }
+}
