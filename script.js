@@ -204,14 +204,349 @@
         </div>
     `).join('');
 
-    // Personal Wrapped search
+    // --------------------------------------------------
+    // PERSONAL WRAPPED
+    // --------------------------------------------------
+
     const input = $('#member-search');
     const suggestions = $('#suggestions');
     const result = $('#personal-result');
 
+    // Logo already stored in your GitHub repository
+    const LOGO_URL =
+        'https://raw.githubusercontent.com/nathanaelobaloluwa/EBC-MEDIA-TWAM-WRAPPED-2026/main/ebc-media-logo.jpg';
+
+    // Personal card colour themes
+    const themes = {
+        midnight: {
+            name: 'Midnight Lime',
+            background: '#171923',
+            secondary: '#222735',
+            accent: '#d5ff35',
+            text: '#ffffff',
+            muted: '#c4c2cc',
+            border: '#ffffff30'
+        },
+        blue: {
+            name: 'Electric Blue',
+            background: '#101a46',
+            secondary: '#1b2b63',
+            accent: '#4d83ff',
+            text: '#ffffff',
+            muted: '#c4d1f4',
+            border: '#ffffff35'
+        },
+        pink: {
+            name: 'Pink Energy',
+            background: '#32152f',
+            secondary: '#512044',
+            accent: '#ff43ad',
+            text: '#ffffff',
+            muted: '#f2c9e2',
+            border: '#ffffff35'
+        },
+        orange: {
+            name: 'Sunset Orange',
+            background: '#3a1e0c',
+            secondary: '#5a3016',
+            accent: '#ff9b38',
+            text: '#ffffff',
+            muted: '#f4d5b8',
+            border: '#ffffff35'
+        },
+        purple: {
+            name: 'Purple Dream',
+            background: '#20163b',
+            secondary: '#35245c',
+            accent: '#c9aeff',
+            text: '#ffffff',
+            muted: '#e0d5ff',
+            border: '#ffffff35'
+        }
+    };
+
+    let selectedTheme = 'midnight';
+    let currentMember = null;
+
+    // Add Personal Wrapped styling
+    const personalStyles = document.createElement('style');
+
+    personalStyles.textContent = `
+        #personal-wrapped-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: none;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: #09090d;
+            padding: max(20px, env(safe-area-inset-top)) 16px
+                     max(24px, env(safe-area-inset-bottom));
+            color: #fff;
+        }
+
+        #personal-wrapped-modal.open {
+            display: block;
+        }
+
+        .personal-modal-inner {
+            width: 100%;
+            max-width: 720px;
+            min-height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .personal-modal-top {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .personal-modal-top strong {
+            font-size: 14px;
+            color: var(--lime, #d5ff35);
+        }
+
+        .personal-modal-close {
+            border: 1px solid #ffffff40;
+            border-radius: 999px;
+            background: #ffffff15;
+            color: white;
+            padding: 11px 18px;
+            font: 600 13px "Fredoka", sans-serif;
+            cursor: pointer;
+        }
+
+        .personal-theme-picker {
+            width: 100%;
+            margin: 0 auto 20px;
+            padding: 16px;
+            border: 1px solid #ffffff20;
+            border-radius: 18px;
+            background: #ffffff08;
+        }
+
+        .personal-theme-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 13px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .personal-theme-heading span:last-child {
+            color: #aaa;
+            font-size: 11px;
+            font-weight: 400;
+        }
+
+        .personal-theme-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .personal-theme-button {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 11px;
+            border: 1px solid #ffffff30;
+            border-radius: 999px;
+            color: #fff;
+            background: #ffffff0d;
+            font: 500 12px "Fredoka", sans-serif;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .personal-theme-button.active {
+            border-color: #fff;
+            background: #ffffff20;
+            box-shadow: 0 0 0 1px #ffffff50;
+        }
+
+        .personal-theme-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        #personal-modal-content {
+            width: 100%;
+        }
+
+        #personal-modal-content .personal-card {
+            width: 100%;
+            max-width: 620px;
+            margin: 0 auto;
+            padding: clamp(18px, 4vw, 32px);
+            background: var(--card-bg, #171923);
+            border: 1px solid var(--card-border, #ffffff30);
+            border-radius: 26px;
+            text-align: center;
+            color: var(--card-text, #fff);
+            transition: background .25s ease, border-color .25s ease;
+            overflow: hidden;
+        }
+
+        #personal-modal-content .personal-card .personal-logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            padding: 9px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        #personal-modal-content .personal-card .personal-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #personal-modal-content .personal-card .kicker {
+            display: block;
+            color: var(--card-accent, #d5ff35);
+            margin-bottom: 12px;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+        }
+
+        #personal-modal-content .personal-card .name {
+            font-size: clamp(25px, 6vw, 38px);
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+            margin-bottom: 15px;
+        }
+
+        #personal-modal-content .personal-card .personal-count {
+            font-size: clamp(48px, 12vw, 76px);
+            line-height: 1.1;
+            color: var(--card-accent, #d5ff35);
+            overflow-wrap: anywhere;
+        }
+
+        #personal-modal-content .personal-card .message-label {
+            color: var(--card-muted, #c4c2cc);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        #personal-modal-content .personal-card .facts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 22px 0;
+        }
+
+        #personal-modal-content .personal-card .fact {
+            min-width: 0;
+            min-height: 90px;
+            padding: 15px 10px;
+            overflow-wrap: anywhere;
+            border: 1px solid var(--card-border, #ffffff30);
+            border-radius: 15px;
+            background: var(--card-secondary, #222735);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        #personal-modal-content .personal-card .fact small {
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--card-muted, #c4c2cc);
+            overflow-wrap: anywhere;
+        }
+
+        #personal-modal-content .personal-card .fact strong {
+            font-size: clamp(16px, 4vw, 22px);
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        #personal-modal-content .personal-card .personal-award {
+            margin-top: 15px;
+            padding: 18px 8px 5px;
+            color: var(--card-muted, #c4c2cc);
+            overflow-wrap: anywhere;
+        }
+
+        #personal-modal-content .personal-card .personal-award strong {
+            display: inline-block;
+            margin-bottom: 8px;
+            color: var(--card-accent, #d5ff35);
+            font-size: 20px;
+        }
+
+        #personal-modal-content .personal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 22px;
+            gap: 10px;
+        }
+
+        #personal-modal-content .personal-actions button {
+            min-height: 46px;
+            padding: 13px 19px;
+            border: 1px solid var(--card-accent, #d5ff35);
+            border-radius: 999px;
+            color: var(--card-text, #fff);
+            background: var(--card-secondary, #222735);
+            font: 600 12px "Fredoka", sans-serif;
+            cursor: pointer;
+        }
+
+        #personal-modal-content .personal-actions button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        @media(max-width: 380px) {
+            #personal-wrapped-modal {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            #personal-modal-content .personal-card {
+                padding: 16px 12px;
+            }
+
+            #personal-modal-content .personal-card .facts {
+                gap: 8px;
+            }
+
+            #personal-modal-content .personal-card .fact {
+                padding: 12px 7px;
+            }
+
+            .personal-theme-picker {
+                padding: 12px;
+            }
+        }
+    `;
+
+    document.head.appendChild(personalStyles);
+
     // Create the full-screen Personal Wrapped window
     const personalModal = document.createElement('div');
-
     personalModal.id = 'personal-wrapped-modal';
 
     personalModal.innerHTML = `
@@ -225,6 +560,27 @@
                     id="close-personal-modal">
                     ✕ CLOSE
                 </button>
+            </div>
+
+            <div class="personal-theme-picker">
+                <div class="personal-theme-heading">
+                    <span>MAKE IT YOUR STYLE</span>
+                    <span>Choose your card colour</span>
+                </div>
+
+                <div class="personal-theme-options">
+                    ${Object.entries(themes).map(([key, theme]) => `
+                        <button
+                            type="button"
+                            class="personal-theme-button ${key === selectedTheme ? 'active' : ''}"
+                            data-theme="${key}">
+                            <span class="personal-theme-dot"
+                                style="background:${theme.accent}">
+                            </span>
+                            ${theme.name}
+                        </button>
+                    `).join('')}
+                </div>
             </div>
 
             <div id="personal-modal-content"></div>
@@ -249,6 +605,41 @@
             closePersonalWrapped();
         }
     });
+
+    // Change the selected theme and update the live card
+    function applyPersonalTheme(themeKey) {
+        if (!themes[themeKey]) return;
+
+        selectedTheme = themeKey;
+
+        personalModal.querySelectorAll('.personal-theme-button')
+            .forEach(button => {
+                button.classList.toggle(
+                    'active',
+                    button.dataset.theme === themeKey
+                );
+            });
+
+        const card = $('#personal-card');
+
+        if (!card) return;
+
+        const theme = themes[themeKey];
+
+        card.style.setProperty('--card-bg', theme.background);
+        card.style.setProperty('--card-secondary', theme.secondary);
+        card.style.setProperty('--card-accent', theme.accent);
+        card.style.setProperty('--card-text', theme.text);
+        card.style.setProperty('--card-muted', theme.muted);
+        card.style.setProperty('--card-border', theme.border);
+    }
+
+    personalModal.querySelectorAll('.personal-theme-button')
+        .forEach(button => {
+            button.addEventListener('click', () => {
+                applyPersonalTheme(button.dataset.theme);
+            });
+        });
 
     // Search suggestions
     function renderSuggestions() {
@@ -330,6 +721,7 @@
         }
 
         const p = matches[0];
+        currentMember = p;
 
         const rank = D.topSenders.findIndex(
             x => x.name === p.name
@@ -353,6 +745,13 @@
         const cardHTML = `
             <div class="personal-card" id="personal-card">
 
+                <div class="personal-logo">
+                    <img
+                        src="${LOGO_URL}"
+                        alt="EBC Media Team logo"
+                        crossorigin="anonymous">
+                </div>
+
                 <small class="kicker">
                     YOUR EBC MEDIA WRAPPED 2026
                 </small>
@@ -365,7 +764,7 @@
                     ${fmt(p.messages)}
                 </div>
 
-                <small>MESSAGES SENT</small>
+                <small class="message-label">MESSAGES SENT</small>
 
                 <div class="facts">
 
@@ -436,6 +835,8 @@
         // Open full-screen view
         $('#personal-modal-content').innerHTML = cardHTML;
 
+        applyPersonalTheme(selectedTheme);
+
         personalModal.classList.add('open');
         document.body.style.overflow = 'hidden';
         personalModal.scrollTop = 0;
@@ -452,7 +853,8 @@
                     p,
                     rank,
                     pct,
-                    personalAward
+                    personalAward,
+                    selectedTheme
                 );
 
                 downloadCard(blob);
@@ -483,7 +885,8 @@
                     p,
                     rank,
                     pct,
-                    personalAward
+                    personalAward,
+                    selectedTheme
                 );
 
                 const file = new File(
@@ -581,13 +984,33 @@
 
     renderSuggestions();
 
+    // --------------------------------------------------
+    // PERSONAL PNG GENERATION
+    // --------------------------------------------------
+
+    // Load the logo for use in the downloaded PNG
+    function loadPersonalLogo() {
+        return new Promise(resolve => {
+            const logo = new Image();
+            logo.crossOrigin = 'anonymous';
+
+            logo.onload = () => resolve(logo);
+            logo.onerror = () => resolve(null);
+
+            logo.src = LOGO_URL;
+        });
+    }
+
     // Generate a complete high-resolution personal PNG
-    async function createPersonalCard(p, rank, pct, award) {
+    async function createPersonalCard(p, rank, pct, award, themeKey) {
 
         if (document.fonts) {
             await document.fonts.ready;
             await document.fonts.load('700 80px Fredoka');
         }
+
+        const theme = themes[themeKey] || themes.midnight;
+        const logo = await loadPersonalLogo();
 
         const canvas = document.createElement('canvas');
         canvas.width = 1080;
@@ -626,25 +1049,26 @@
 
         const nameHeight = nameLines.length * 86;
 
-        const cardHeight = Math.max(1650, 1390 + nameHeight);
+        // Extra height ensures the logo, all six stats and award fit
+        const cardHeight = 1950 + nameHeight;
 
         canvas.height = cardHeight;
 
-        // Background
+        // Background using the selected theme
         const gradient = c.createLinearGradient(
             0, 0, 1080, cardHeight
         );
 
-        gradient.addColorStop(0, '#09090d');
-        gradient.addColorStop(0.55, '#343bff');
-        gradient.addColorStop(1, '#ff43ad');
+        gradient.addColorStop(0, theme.background);
+        gradient.addColorStop(0.55, theme.secondary);
+        gradient.addColorStop(1, theme.background);
 
         c.fillStyle = gradient;
         c.fillRect(0, 0, canvas.width, cardHeight);
 
         // Decorative circles
         c.globalAlpha = 0.12;
-        c.strokeStyle = '#ffffff';
+        c.strokeStyle = theme.text;
         c.lineWidth = 3;
 
         c.beginPath();
@@ -657,30 +1081,70 @@
 
         c.globalAlpha = 1;
 
-        let y = 115;
+        let y = 95;
+
+        // Logo container
+        const logoSize = 145;
+        const logoX = (canvas.width - logoSize) / 2;
+
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.roundRect(logoX, y, logoSize, logoSize, 25);
+        c.fill();
+
+        if (logo) {
+            const padding = 13;
+            c.save();
+            c.beginPath();
+            c.roundRect(
+                logoX + padding,
+                y + padding,
+                logoSize - padding * 2,
+                logoSize - padding * 2,
+                12
+            );
+            c.clip();
+
+            c.drawImage(
+                logo,
+                logoX + padding,
+                y + padding,
+                logoSize - padding * 2,
+                logoSize - padding * 2
+            );
+
+            c.restore();
+        } else {
+            c.fillStyle = '#171923';
+            c.textAlign = 'center';
+            c.font = '700 25px Fredoka';
+            c.fillText('EBC MEDIA', canvas.width / 2, y + 80);
+        }
+
+        y += 205;
 
         // Branding
         c.textAlign = 'left';
-        c.fillStyle = '#d5ff35';
+        c.fillStyle = theme.accent;
         c.font = '600 38px Fredoka';
         c.fillText('EBC MEDIA TEAM', margin, y);
 
-        y += 145;
+        y += 115;
 
-        c.fillStyle = '#ffffff';
+        c.fillStyle = theme.text;
         c.font = '700 105px Fredoka';
         c.fillText('YOUR 2026', margin, y);
 
         y += 115;
 
-        c.fillStyle = '#d5ff35';
+        c.fillStyle = theme.accent;
         c.font = '700 112px Fredoka';
         c.fillText('WRAPPED', margin, y);
 
         y += 100;
 
         // Member name
-        c.fillStyle = '#ffffff';
+        c.fillStyle = theme.text;
         c.font = '700 72px Fredoka';
 
         y = drawCanvasLines(
@@ -694,7 +1158,7 @@
         y += 45;
 
         // Message count
-        c.fillStyle = '#d5ff35';
+        c.fillStyle = theme.accent;
         c.font = '700 145px Fredoka';
 
         const messageText = fmt(p.messages);
@@ -707,7 +1171,7 @@
 
         y += 62;
 
-        c.fillStyle = '#ffffff';
+        c.fillStyle = theme.text;
         c.font = '500 32px Fredoka';
         c.fillText('MESSAGES SENT', margin + 5, y);
 
@@ -725,13 +1189,17 @@
             const x = margin + col * (boxWidth + gap);
             const boxY = y + row * (boxHeight + gap);
 
-            c.fillStyle = '#ffffff20';
+            c.fillStyle = theme.secondary;
             c.beginPath();
             c.roundRect(x, boxY, boxWidth, boxHeight, 24);
             c.fill();
 
+            c.strokeStyle = theme.border;
+            c.lineWidth = 2;
+            c.stroke();
+
             c.textAlign = 'left';
-            c.fillStyle = '#d5ff35';
+            c.fillStyle = theme.accent;
             c.font = '600 25px Fredoka';
 
             c.fillText(
@@ -740,7 +1208,7 @@
                 boxY + 43
             );
 
-            c.fillStyle = '#ffffff';
+            c.fillStyle = theme.text;
             c.font = '600 40px Fredoka';
 
             const valueLines = getCanvasLines(
@@ -762,13 +1230,13 @@
         y += 3 * (boxHeight + gap) + 30;
 
         // Personal award
-        c.fillStyle = '#d5ff35';
+        c.fillStyle = theme.accent;
         c.font = '600 28px Fredoka';
         c.fillText('YOUR GROUP AWARD', margin, y);
 
         y += 62;
 
-        c.fillStyle = '#ff43ad';
+        c.fillStyle = theme.text;
         c.font = '700 48px Fredoka';
 
         const awardLines = getCanvasLines(
@@ -786,10 +1254,10 @@
             58
         );
 
-        y += 45;
+        y += 65;
 
         // Footer
-        c.fillStyle = '#ffffff';
+        c.fillStyle = theme.muted;
         c.font = '400 28px Fredoka';
 
         const footerLines = getCanvasLines(
@@ -868,8 +1336,10 @@
         setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    // Original festive instrumental motif generated locally with Web Audio.
-    // No external song or copyrighted recording is used.
+    // --------------------------------------------------
+    // ORIGINAL MUSIC
+    // --------------------------------------------------
+
     const melody = [
         523.25, 659.25, 783.99, 659.25,
         587.33, 698.46, 880, 698.46,
@@ -944,7 +1414,10 @@
         musicOn ? stopMusic() : startMusic();
     });
 
-    // Original snow effect
+    // --------------------------------------------------
+    // ORIGINAL SNOW EFFECT
+    // --------------------------------------------------
+
     const snow = $('.snow');
 
     for (let i = 0; i < 24; i++) {
