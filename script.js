@@ -1,3 +1,4 @@
+
 (() => {
     const D = window.WRAPPED_DATA;
     const $ = s => document.querySelector(s);
@@ -211,7 +212,6 @@
     const suggestions = $('#suggestions');
     const result = $('#personal-result');
 
-    // Logo already stored in your GitHub repository
     const LOGO_URL =
         'https://raw.githubusercontent.com/nathanaelobaloluwa/EBC-MEDIA-TWAM-WRAPPED-2026/main/ebc-media-logo.jpg';
 
@@ -671,6 +671,15 @@
         if (p.name === D.awards[2].winner) return 'The Ghost Award';
         if (p.name === D.awards[6].winner) return 'After Hours Operator';
 
+        // Deboye's special award
+        const comebackAward = D.awards.find(
+            a => a.title === 'The Comeback Kid'
+        );
+
+        if (comebackAward && p.name === comebackAward.winner) {
+            return 'The Comeback Kid';
+        }
+
         return 'Certified EBC contributor';
     }
 
@@ -987,7 +996,6 @@
     // PERSONAL PNG GENERATION
     // --------------------------------------------------
 
-    // Load the logo for use in the downloaded PNG
     function loadPersonalLogo() {
         return new Promise(resolve => {
             const logo = new Image();
@@ -1000,7 +1008,6 @@
         });
     }
 
-    // Generate a complete high-resolution personal PNG
     async function createPersonalCard(p, rank, pct, award, themeKey) {
 
         if (document.fonts) {
@@ -1048,7 +1055,6 @@
 
         const nameHeight = nameLines.length * 86;
 
-        // Extra height ensures the logo, all six stats and award fit
         const cardHeight = 1950 + nameHeight;
 
         canvas.height = cardHeight;
@@ -1274,7 +1280,6 @@
             38
         );
 
-        // Convert canvas to PNG
         return new Promise((resolve, reject) => {
             canvas.toBlob(blob => {
                 if (blob) {
@@ -1429,7 +1434,7 @@
 
         snow.appendChild(f);
     }
-    
+
     // --------------------------------------------------
     // NEW WRAPPED FEATURES — STAGE 1
     // --------------------------------------------------
@@ -1820,7 +1825,47 @@
         </section>
         `,
 
-        // 4. Thank-you experience
+        // 4. Reflection
+        `
+        <section class="slide feature-slide">
+            <div class="feature-content">
+                <small class="feature-kicker">
+                    A MOMENT TO REFLECT
+                </small>
+
+                <h1 class="feature-title">
+                    MORE THAN<br>JUST MESSAGES.
+                </h1>
+
+                <p class="feature-description">
+                    Looking back, this was more than a year
+                    of conversations. It was a year of showing
+                    up, sharing ideas, learning, serving and
+                    growing together.
+                </p>
+
+                <div class="feature-highlight">
+                    <strong>22 MEMBERS. ONE PURPOSE.</strong>
+                    <span>
+                        Every contribution mattered.
+                        Every helping hand played a part.
+                        Every moment became part of our story.
+                    </span>
+                </div>
+
+                <div class="feature-personality">
+                    TELLING HIS STORY.<br>
+                    TOUCHING LIVES.
+                </div>
+
+                <p class="feature-footer">
+                    THE WORK CONTINUES. THE MEMORIES REMAIN.
+                </p>
+            </div>
+        </section>
+        `,
+
+        // 5. Thank-you experience
         `
         <section class="slide feature-slide">
             <div class="feature-content">
@@ -1927,7 +1972,6 @@
     };
 
     // End of Stage 1 feature additions
-
 
     updateProgress();
 
