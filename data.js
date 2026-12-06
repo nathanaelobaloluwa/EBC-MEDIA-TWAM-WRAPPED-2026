@@ -8,7 +8,7 @@ window.WRAPPED_DATA = {
   "end": "05 Dec 2026",
   "topSenders": [
     {
-      "name": "Mrs Olawoore Tope🥰",
+      "name": "Mum Zion🥰",
       "messages": 689,
       "emojiCount": 110,
       "sweetTalkCount": 7,
@@ -331,7 +331,7 @@ window.WRAPPED_DATA = {
       "lateNightMessages": 1
     },
     {
-      "name": "+234 913 074 7944",
+      "name": "OLUWABUSAYOMI",
       "messages": 15,
       "emojiCount": 1,
       "sweetTalkCount": 0,
